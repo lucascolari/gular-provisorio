@@ -55,7 +55,7 @@ const PROJECTS = [
     hideHint: true,
     panels: [
       // Apertura (desplegado): teléfono sobre tela verde "Because you can".
-      { type: "image", src: "assets/media/proyectos/yuze/hero-silk.webp", hero: true },
+      { type: "image", src: "assets/media/proyectos/yuze/hero-silk.webp", srcMobile: "assets/media/proyectos/yuze/hero-mobile.webp", hero: true },
       // Carrusel = una sola escena flotante con las coordenadas EXACTAS del boceto (PDF).
       { scene: {
         pw: 7344, ph: 975,
@@ -100,7 +100,7 @@ const PROJECTS = [
     hideHint: true,
     panels: [
       // Hero: cielo + wordmark Noormenaa, a pantalla completa.
-      { type: "image", src: "assets/media/proyectos/noormenaa/hero.webp", hero: true },
+      { type: "image", src: "assets/media/proyectos/noormenaa/hero.webp", srcMobile: "assets/media/proyectos/noormenaa/hero-mobile.webp", hero: true },
       // Carrusel = una sola escena flotante con las coordenadas EXACTAS del boceto (PDF).
       { scene: {
         pw: 8000, ph: 975,
