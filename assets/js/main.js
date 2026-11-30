@@ -137,7 +137,7 @@ const PROJECTS = [
     hideHint: true,
     panels: [
       // Hero: frasco de peanut butter a pantalla completa (como los demás casos).
-      { type: "image", src: "assets/media/proyectos/jolly/hero.webp", hero: true },
+      { type: "image", src: "assets/media/proyectos/jolly/hero.webp", srcMobile: "assets/media/proyectos/jolly/hero-mobile.webp", hero: true },
       // Escena = coordenadas EXACTAS del boceto (PDF 7343 x 975, mapeo 1:1).
       // esc-1..4 son videos; esc-5..8 imágenes. Los poster son esc-N.jpg.
       { scene: {
@@ -207,8 +207,13 @@ function mediaPanel(m, p, i) {
       </div></div>`;
   }
   const posStyle = m.pos ? ` style="object-position:${m.pos}"` : "";
+  const alt = `${p.name} — ${p.cat} (${i + 1})`;
+  // Variante vertical para celular (ej. hero de Jolly): dos <img>, se alternan por CSS.
+  const imgHTML = m.srcMobile
+    ? `<img class="case__img-d" data-src="${m.src}" alt="${alt}" loading="lazy"${posStyle} /><img class="case__img-m" data-src="${m.srcMobile}" alt="${alt}" loading="lazy"${posStyle} />`
+    : `<img data-src="${m.src}" alt="${alt}" loading="lazy"${posStyle} />`;
   return `<div class="case__panel case__panel--media${full}">
-    <div class="case__media"><img data-src="${m.src}" alt="${p.name} — ${p.cat} (${i + 1})" loading="lazy"${posStyle} /></div></div>`;
+    <div class="case__media">${imgHTML}</div></div>`;
 }
 
 function statementPanel(text, opts) {

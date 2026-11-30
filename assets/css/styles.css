@@ -386,6 +386,8 @@ body.intro-lock { overflow: hidden; }
 .case__panel--full { width: 100vw; padding: 0; }
 .case__panel--full .case__media { background: #000; }
 .case__panel--full .case__media img, .case__panel--full .case__media video { object-fit: cover; }
+/* Hero con variante vertical para celular (dos <img>, se alternan por breakpoint). */
+.case__img-m { display: none; }
 .case__panel--full video[data-hero] { cursor: pointer; }
 
 /* Imagen grande (sin márgenes, encuadrada) para el recorrido del caso */
@@ -540,6 +542,10 @@ body.intro-lock { overflow: hidden; }
   /* Hero-IMAGEN a pantalla completa: en celular se ve ENTERO (no corta el wordmark);
      el hero-VIDEO sigue en cover. */
   .case__panel--full .case__media img { object-fit: contain; }
+  /* Hero con variante vertical (ej. Jolly): en celular mostramos la foto vertical
+     a pantalla completa (cover) y ocultamos la horizontal. */
+  .case__panel--full .case__media .case__img-d { display: none; }
+  .case__panel--full .case__media .case__img-m { display: block; object-fit: cover; }
 }
 
 @media (max-width: 680px) {
