@@ -566,3 +566,72 @@ body.intro-lock { overflow: hidden; }
   .intro__beat { transition: none; }
   body::after { display: none; }
 }
+
+/* =========================================================================
+   CREATIVIDAD — sección negra con collage de proyectos revelado.
+   Escritorio (puntero fino): spotlight que sigue al cursor.
+   Celular / touch: el scroll revela el collage vertical de abajo hacia arriba.
+   Las variables (--x/--y/--rx/--ry, --rev, --tp) las maneja creatividad.js.
+   ========================================================================= */
+.cr {
+  position: relative; z-index: 10; background: #000;
+  height: 100vh; height: 100svh;
+}
+.cr__pin {
+  position: relative; width: 100%;
+  height: 100vh; height: 100svh;
+  overflow: hidden; isolation: isolate;
+}
+.cr__collage { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.cr__collage--m { display: none; }
+.cr__collage img { position: absolute; height: auto; max-width: none; will-change: transform; }
+
+.cr__surface {
+  position: absolute; inset: 0; z-index: 1; background: #000;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding: clamp(14vh, 16vh, 18vh) var(--gutter) 0;
+  /* Escritorio: revelación tipo spotlight centrada en el cursor. */
+  -webkit-mask-image: radial-gradient(ellipse var(--rx,0px) var(--ry,0px) at var(--x,50%) var(--y,50%),
+    transparent 0%, transparent 10%, rgba(0,0,0,.16) 30%, rgba(0,0,0,.46) 55%, rgba(0,0,0,.80) 78%, #000 95%);
+          mask-image: radial-gradient(ellipse var(--rx,0px) var(--ry,0px) at var(--x,50%) var(--y,50%),
+    transparent 0%, transparent 10%, rgba(0,0,0,.16) 30%, rgba(0,0,0,.46) 55%, rgba(0,0,0,.80) 78%, #000 95%);
+}
+.cr__iso { width: 34px; margin-bottom: clamp(4vh, 6vh, 7vh); opacity: .96; }
+.cr__iso svg { width: 100%; height: auto; display: block; }
+.cr__copy { max-width: 720px; text-align: center; color: #f3efe6; }
+.cr__lead {
+  margin: 0; font-family: var(--font-body); font-weight: 400; letter-spacing: .005em;
+  font-size: clamp(1.05rem, 1.7vw, 1.35rem); line-height: 1.5; text-wrap: balance;
+}
+.cr__lead strong { font-weight: 700; }
+.cr__sub {
+  margin: 1.6rem auto 0; max-width: 580px; font-family: var(--font-body);
+  color: rgba(243, 239, 230, .62); font-size: clamp(.85rem, 1.1vw, .95rem);
+  line-height: 1.6; text-wrap: balance;
+}
+
+/* Celular / touch: collage vertical + revelado por scroll (abajo → arriba). */
+@media (max-width: 860px), (hover: none) {
+  .cr { height: 220vh; height: 220svh; }
+  .cr__pin { position: sticky; top: 0; height: 100vh; height: 100svh; }
+  .cr__collage--d { display: none; }
+  .cr__collage--m { display: block; }
+  .cr__surface {
+    padding-top: 20svh;
+    -webkit-mask-image: linear-gradient(to top,
+      transparent 0%, transparent calc(var(--rev,0) * 130% - 30%),
+      #000 calc(var(--rev,0) * 130%), #000 100%);
+            mask-image: linear-gradient(to top,
+      transparent 0%, transparent calc(var(--rev,0) * 130% - 30%),
+      #000 calc(var(--rev,0) * 130%), #000 100%);
+  }
+  /* El texto se desvanece y sube a medida que se revela el collage. */
+  .cr__iso, .cr__copy {
+    transform: translateY(calc(var(--tp,0) * -6vh));
+    opacity: max(0, calc(1 - var(--tp,0)));
+  }
+  /* En celular el texto tiene que envolver bien (sin desbordar a la derecha). */
+  .cr__copy { max-width: 100%; }
+  .cr__lead { text-wrap: pretty; font-size: clamp(1.05rem, 4.8vw, 1.3rem); }
+  .cr__sub { text-wrap: pretty; max-width: 100%; font-size: clamp(.82rem, 3.6vw, .95rem); }
+}
