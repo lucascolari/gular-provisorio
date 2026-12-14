@@ -135,6 +135,11 @@ main, .nav, .footer { position: relative; z-index: 10; }
    para que el empalme no tenga "escalón". Medido en 1920x1080: con -1% los
    centros coinciden (antes -7% lo dejaba ~65px más arriba). */
 .intro__video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000000; transform: translateY(-1%); }
+/* En celular (pantalla vertical) el video 16:9 con "cover" se agranda y recorta
+   los costados (se ve con zoom / el wordmark cortado). Lo mostramos ENTERO. */
+@media (max-width: 680px) {
+  .intro__video { object-fit: contain; transform: none; }
+}
 
 body.intro-lock { overflow: hidden; }
 
