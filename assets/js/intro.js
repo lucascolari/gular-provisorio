@@ -28,6 +28,13 @@ function finish(instant) {
   done = true;
   root.classList.add("intro-done");
   document.body.classList.remove("intro-lock");
+  // Avisamos al hero real que es su momento de "nacer": el fondo molecular
+  // aparece desde blanco (ver liquid-bg.js y .mol-bg), así no se nota el salto
+  // de fase del fondo entre el video de intro y el hero real.
+  try {
+    window.__gularHeroIn = performance.now();
+    window.dispatchEvent(new Event("gular:heroin"));
+  } catch (e) {}
   if (!intro) return;
   if (instant) { intro.remove(); return; }
   // Congelamos el cuadro del empalme para que el fundido sea un disolve limpio

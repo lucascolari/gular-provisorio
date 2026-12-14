@@ -208,12 +208,13 @@ function init() {
     uniforms: {
       tBg: { value: contentRT.texture }, uTitle: { value: titleTex }, uVelocity: { value: fluid.texture },
       uDistort: { value: 0.14 }, uRGB: { value: 0.25 }, uChroma: { value: 0.08 },
+      uBgMix: { value: 0.0 }, // 0 = blanco · 1 = fondo molecular (ramp en el empalme)
     },
     vertexShader: VERT,
     fragmentShader: `
       precision highp float;
       uniform sampler2D tBg, uTitle, uVelocity;
-      uniform float uDistort, uRGB, uChroma;
+      uniform float uDistort, uRGB, uChroma, uBgMix;
       varying vec2 vUv;
       void main(){
         vec2 v = texture2D(uVelocity, vUv).xy;
@@ -223,6 +224,10 @@ function init() {
         vec4  bc = texture2D(tBg, vUv + off);
         float bb = texture2D(tBg, vUv + off*(1.0-uRGB)).b;
         vec3 col = vec3(br, bc.g, bb);
+        // El fondo molecular EMERGE desde blanco en el empalme con la intro,
+        // así no se nota el salto de fase respecto del video. El título (abajo)
+        // se compone después, siempre visible.
+        col = mix(vec3(1.0), col, uBgMix);
         // TÍTULO: aberración en ESCALA DE GRISES, sin desplazar
         vec2 sp = v * uChroma;
         vec4 tR = texture2D(uTitle, vUv + sp);
@@ -242,6 +247,14 @@ function init() {
   const sScene = new THREE.Scene();
   const sCam = new THREE.Camera();
   sScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), composite));
+
+  // Fondo molecular que EMERGE desde blanco al empalmar con la intro: arranca
+  // cuando la intro avisa "gular:heroin" (o si ya avisó antes de iniciar WebGL).
+  const BG_DUR = 1800; // ms
+  let bgStart = (typeof window.__gularHeroIn === "number") ? window.__gularHeroIn : 0;
+  window.addEventListener("gular:heroin", () => { bgStart = performance.now(); }, { once: true });
+  // Respaldo: si la intro no avisara, igual mostramos el fondo (no queda en blanco).
+  setTimeout(() => { if (bgStart === 0) bgStart = performance.now(); }, 4000);
 
   drawTitle(true);
 
@@ -285,6 +298,13 @@ function init() {
     }
     fluid.update(1.0);
     // 3) composición -> pantalla
+    // ramp del fondo: 0 = blanco (todavía no "nació" el hero) -> 1 = molecular
+    let bgMix = 0;
+    if (bgStart > 0) {
+      const t = (performance.now() - bgStart) / BG_DUR;
+      bgMix = t <= 0 ? 0 : (t >= 1 ? 1 : t * t * (3 - 2 * t));
+    }
+    composite.uniforms.uBgMix.value = bgMix;
     composite.uniforms.tBg.value = contentRT.texture;
     composite.uniforms.uVelocity.value = fluid.texture;
     renderer.setRenderTarget(null);
