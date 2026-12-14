@@ -57,8 +57,16 @@ if (!intro || !video || reduce || seen) {
   window.scrollTo(0, 0);
 
   // Empalme por tiempo: apenas el video alcanza HANDOFF, fundimos al hero real.
+  // Además, cuando el video empieza a invertirse (negro→blanco, ~2.0s) marcamos
+  // .intro-invert para que en CELULAR el fondo de la intro también se vuelva
+  // blanco (ver CSS). Así no quedan franjas negras y empalma con el hero real.
+  let inverted = false;
   function watch() {
     if (done) return;
+    if (!inverted && video.currentTime >= 2.0) {
+      inverted = true;
+      intro.classList.add("intro-invert");
+    }
     if (video.currentTime >= HANDOFF) { finish(false); return; }
     requestAnimationFrame(watch);
   }

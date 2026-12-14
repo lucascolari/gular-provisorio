@@ -128,17 +128,27 @@ main, .nav, .footer { position: relative; z-index: 10; }
   position: fixed; inset: 0; z-index: 90;
   background: #000000;
   display: grid; place-items: center;
-  transition: opacity 1s var(--ease-out-expo), visibility 1s;
+  transition: opacity 1s var(--ease-out-expo), visibility 1s, background-color .5s linear;
 }
 .intro.is-hidden { opacity: 0; visibility: hidden; }
 /* El wordmark del video tiene que quedar en el MISMO lugar que el del hero real
    para que el empalme no tenga "escalón". Medido en 1920x1080: con -1% los
    centros coinciden (antes -7% lo dejaba ~65px más arriba). */
 .intro__video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000000; transform: translateY(-1%); }
-/* En celular (pantalla vertical) el video 16:9 con "cover" se agranda y recorta
-   los costados (se ve con zoom / el wordmark cortado). Lo mostramos ENTERO. */
+/* En celular (pantalla vertical) el video horizontal no puede llenar la pantalla
+   sin recortar el wordmark. Solución: lo mostramos a ANCHO COMPLETO (así el
+   wordmark queda del mismo tamaño que el del hero real) y lo ubicamos para que
+   el wordmark caiga EXACTO donde está el del hero (debajo del nav). El fondo de
+   la intro se invierte de negro a blanco junto con el video (.intro-invert), así
+   no quedan franjas negras y al terminar se ensambla con el hero real.
+   El wordmark del video está a 6.8vw del borde superior del video (medido). */
 @media (max-width: 680px) {
-  .intro__video { object-fit: contain; transform: none; }
+  .intro__video {
+    position: absolute; left: 0; width: 100vw; height: 56.25vw;
+    top: calc(var(--nav-h) + clamp(.5rem, 3vh, 2rem) + 1.6rem - 6.8vw);
+    object-fit: cover; transform: none;
+  }
+  .intro.intro-invert { background-color: #ffffff; }
 }
 
 body.intro-lock { overflow: hidden; }
