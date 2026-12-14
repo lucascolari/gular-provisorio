@@ -104,10 +104,9 @@
     html[data-webgl="off"] .mol-bg {
       display: block; position: fixed; inset: 0; width: 100%; height: 100%;
       object-fit: cover; z-index: 0; pointer-events: none;
-      /* Emerge suave al empalmar con la intro (no aparece de golpe en otra fase). */
-      opacity: 0; transition: opacity 1.8s ease;
+      /* Siempre presente (igual que al final del video de intro): el empalme es
+         un disolve suave, sin que el fondo desaparezca y vuelva. */
     }
-    html[data-webgl="off"].intro-done .mol-bg { opacity: 1; }
     @media (prefers-reduced-motion: reduce) { .mol-bg { display: none !important; } }
 
     /* Menos "rebote"/overscroll de scroll (sobre todo en celular). */
@@ -358,7 +357,7 @@
   </footer>
 
   <script type="module" src="assets/js/intro.js?v=20261214d"></script>
-  <script type="module" src="assets/js/liquid-bg.js?v=20261214b"></script>
+  <script type="module" src="assets/js/liquid-bg.js?v=20261214c"></script>
   <script type="module" src="assets/js/main.js?v=20261130a"></script>
   <script type="module" src="assets/js/creatividad.js?v=20261208a"></script>
   <script type="module" src="assets/js/notebook-contact.js?v=20261112d"></script>
