@@ -14,10 +14,15 @@ const intro = document.getElementById("intro");
 const video = document.getElementById("introVideo");
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* Segundo del video en que el wordmark "gularagency" ya está en la posición y
-   el tamaño del hero real. Empalmamos acá: así el único cambio es un fundido
-   suave wordmark→wordmark (alineados) y nunca se ve el hero horneado del video. */
-const HANDOFF = 2.75;
+/* Segundo del video en que CORTAMOS la intro. El video hace una ceremonia en
+   blanco y negro (partículas → "gularagency" blanco sobre negro) y después
+   INVIERTE a blanco y arma su propio "hero horneado" (fondo molecular + menú +
+   subtítulo) que NO coincide con el hero real. Cortamos justo cuando termina la
+   inversión (wordmark negro ya en su posición/tamaño final, fondo todavía
+   blanco), ANTES de que el video dibuje su menú/subtítulo. En ese punto el
+   wordmark es negro sólido igual que en el hero real, así el fundido es un
+   disolve limpio wordmark→wordmark y nunca se ve el hero horneado del video. */
+const HANDOFF = 2.5;
 
 let seen = false;
 try { seen = sessionStorage.getItem("gular-intro") === "1"; } catch {}
