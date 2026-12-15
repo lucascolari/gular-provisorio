@@ -168,13 +168,37 @@ const PROJECTS = [
     slug: "team-uniforms", name: "Team Uniforms", cat: "Solución digital",
     desc: "Diseño y desarrollo del sitio web de la marca.",
     services: "Diseño · Desarrollo web",
-    logo: "Team Uniforms",
-    statement: "Estándares\ninternacionales, a medida.",
-    media: [{ type: "image", src: "assets/media/proyectos/team-uniforms.png" }],
-    body: [
-      "Team Uniforms desarrolla, produce e importa colecciones para marcas que buscan crecer con estándares internacionales. Su web tenía que estar a esa altura.",
-      "Diseñamos y desarrollamos un sitio sobrio y contundente, pensado para presentar el proceso, las categorías y la calidad de producto con claridad.",
-      "Una presencia digital que transmite confianza y ordena la conversación comercial desde el primer scroll.",
+    caseTitle: "Team Uniforms",
+    hideHint: true,
+    panels: [
+      // Escena = coordenadas EXACTAS del boceto (PDF 6702 x 975, mapeo 1:1).
+      // Imágenes placeholder recortadas del boceto (a reemplazar por las de alta
+      // calidad del cliente). Textos VIVOS (tipografía de marca).
+      { scene: {
+        pw: 6702, ph: 975,
+        items: [
+          // --- Imágenes (debajo de los textos) ---
+          { img: "assets/media/proyectos/team-uniforms/ph-1-tees.jpg", x: 0, top: 0, w: 1339, h: 975, fit: "cover" },
+          { img: "assets/media/proyectos/team-uniforms/ph-3-webdark.jpg", x: 2389.8, top: 255, w: 994.4, h: 486, fit: "cover" },
+          { img: "assets/media/proyectos/team-uniforms/ph-4-webwhite.jpg", x: 2390, top: 736, w: 994, h: 239, fit: "cover" },
+          { img: "assets/media/proyectos/team-uniforms/ph-5-laptop.jpg", x: 3900, top: 0, w: 728, h: 607, fit: "cover" },
+          { img: "assets/media/proyectos/team-uniforms/ph-7-sewing.jpg", x: 4652.9, top: 0, w: 716, h: 600, fit: "cover" },
+          { img: "assets/media/proyectos/team-uniforms/ph-6-tee.jpg", x: 6095.8, top: 0, w: 606.2, h: 975, fit: "cover" },
+          // --- Textos (encima) ---
+          // 1) Intro: titular + párrafo (junto a las remeras)
+          { text: "El primer diseño\nfue el negocio.", x: 1339, top: 260.8, w: 520, fs: 6.56, lh: 1.016, cls: "scene__head", weight: 800 },
+          { text: "Team Uniforms partía de representar en Argentina a una fábrica de indumentaria en Pakistán. Al recibir consultas, detectamos una limitación del modelo: ofrecer fabricación no resolvía lo que esos proyectos necesitaban primero.", x: 1923, top: 446.9, w: 252, fs: 2.06, lh: 1.343 },
+          // 2) Frase centrada sobre el mockup del sitio
+          { text: "Llegaban ideas, pero faltaban decisiones sobre las prendas, especificaciones y un proceso para avanzar.\nEncontramos ahí la oportunidad de replantear el negocio.", x: 2372, top: 88.9, w: 1030, fs: 2.06, lh: 1.343, cls: "scene__strong", align: "center" },
+          // 3) Decidir antes de producir + párrafo (junto a la laptop)
+          { text: "Decidir antes\nde producir.", x: 3602, top: 264.2, w: 240, fs: 3.69, lh: 1.361, cls: "scene__head", weight: 800 },
+          { text: "Transformamos ideas abiertas en decisiones concretas sobre la prenda. <strong><em>Asesoramiento, diseño y tech packs</em></strong> para que cada proyecto llegue a fábrica con especificaciones claras y un proceso ordenado.", x: 3602, top: 401.9, w: 245, fs: 2.06, lh: 1.343 },
+          // 4) Titular grande sobre la imagen de confección
+          { text: "Un proyecto propio.\nUna intervención integral.", x: 4647, top: 636.6, w: 740, fs: 5.95, lh: 1.345, cls: "scene__head", weight: 800 },
+          // 5) Cierre: heading + párrafo (junto a la remera final)
+          { text: "Un proyecto propio.\nUna intervención integral.\nTeam Uniforms pasó de la representación comercial a una propuesta que integra asesoramiento, diseño y preparación para producción. Un proyecto propio donde estrategia, creatividad, producción y desarrollo responden a una misma dirección.", x: 5575, top: 335.6, w: 345, fs: 2.36, lh: 1.043, weight: 500 },
+        ],
+      } },
     ],
   },
   {
@@ -255,7 +279,7 @@ function scenePanel(scene, p) {
     if (it.palette) return `<div class="scene__palette" style="${base}">${paletteRows(it.palette)}</div>`;
     if (it.text != null) {
       const html = it.text.replace(/\n/g, "<br />").replace(/\*(.+?)\*/g, "<strong>$1</strong>");
-      return `<div class="scene__text${it.cls ? " " + it.cls : ""}" style="${base}font-size:${it.fs || 2}cqh${it.weight ? `;font-weight:${it.weight}` : ""}${it.align ? `;text-align:${it.align}` : ""}">${html}</div>`;
+      return `<div class="scene__text${it.cls ? " " + it.cls : ""}" style="${base}font-size:${it.fs || 2}cqh${it.weight ? `;font-weight:${it.weight}` : ""}${it.lh ? `;line-height:${it.lh}` : ""}${it.align ? `;text-align:${it.align}` : ""}">${html}</div>`;
     }
     return "";
   }).join("");
