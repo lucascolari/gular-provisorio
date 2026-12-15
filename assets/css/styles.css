@@ -331,6 +331,8 @@ body.intro-lock { overflow: hidden; }
   transition: font-style .2s, transform .35s var(--ease-out-expo);
 }
 .proj__row:hover .proj__name, .proj[data-open] .proj__name { font-style: italic; }
+/* Nombre largo de Martegani: un solo renglón (algo más chico para que no se parta). */
+.proj[data-slug="martegani"] .proj__name { white-space: nowrap; font-size: clamp(1.4rem, 2.6vw, 2.1rem); }
 .proj__cat { font-family: var(--font-body); font-size: .9rem; color: var(--secondary); }
 .proj__desc { font-family: var(--font-body); font-size: .82rem; color: var(--muted); line-height: 1.45; }
 .proj__chev {

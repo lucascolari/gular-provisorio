@@ -217,8 +217,9 @@ const PROJECTS = [
     caseTitle: "Martegani Bienes & Raíces",
     hideHint: true,
     panels: [
-      // Presentación: laptop con el sitio Martegani (del intro del diseñador), a pantalla completa.
-      { type: "image", src: "assets/media/proyectos/martegani/hero.webp", hero: true },
+      // Presentación: video de intro del diseñador (recorrido del sitio Martegani en el
+      // laptop), a pantalla completa. Mudo + loop. Poster = hero.webp (laptop cargando).
+      { type: "video", src: "assets/media/proyectos/martegani/intro.mp4", poster: "assets/media/proyectos/martegani/hero.webp", hero: true, mute: true },
       // Escena = boceto del diseñador EXACTO (PDF 6702 x 975), exportado a máxima calidad
       // como una sola imagen: tipografías, tamaños y alineación = los del boceto (1:1).
       { scene: {
