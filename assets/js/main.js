@@ -211,6 +211,25 @@ const PROJECTS = [
     ],
   },
   {
+    slug: "martegani", name: "Martegani Bienes & Raíces", cat: "Estrategia y desarrollo",
+    desc: "Consultoría, estrategia y desarrollo del sitio web.",
+    services: "Consultoría · Estrategia digital · Diseño y desarrollo web",
+    caseTitle: "Martegani Bienes & Raíces",
+    hideHint: true,
+    panels: [
+      // Presentación: laptop con el sitio Martegani (del intro del diseñador), a pantalla completa.
+      { type: "image", src: "assets/media/proyectos/martegani/hero.webp", hero: true },
+      // Escena = boceto del diseñador EXACTO (PDF 6702 x 975), exportado a máxima calidad
+      // como una sola imagen: tipografías, tamaños y alineación = los del boceto (1:1).
+      { scene: {
+        pw: 6702, ph: 975,
+        items: [
+          { img: "assets/media/proyectos/martegani/scene.webp", x: 0, top: 0, w: 6702, h: 975 },
+        ],
+      } },
+    ],
+  },
+  {
     slug: "envision", name: "Envision", cat: "Universo construido",
     desc: "Showreel de marca y campaña audiovisual integral.",
     services: "Dirección · Producción audiovisual · Postproducción",
