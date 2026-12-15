@@ -171,8 +171,8 @@ const PROJECTS = [
     caseTitle: "Team Uniforms",
     hideHint: true,
     panels: [
-      // Presentación: hero a pantalla completa (buzo negro), como los demás casos.
-      { type: "image", src: "assets/media/proyectos/team-uniforms/hero.webp", hero: true },
+      // Presentación: imagen entera (buzo negro) centrada sobre negro, sin recortar.
+      { type: "image", src: "assets/media/proyectos/team-uniforms/hero.webp", hero: true, fit: "contain" },
       // Escena = coordenadas EXACTAS del boceto (PDF 6702 x 975, mapeo 1:1).
       // Imágenes placeholder recortadas del boceto (a reemplazar por las de alta
       // calidad del cliente). Textos VIVOS (tipografía de marca).
@@ -232,7 +232,10 @@ function mediaPanel(m, p, i) {
         <video data-src="${m.src}" poster="${m.poster}" loop playsinline preload="none"${hero} aria-label="${label}"></video>
       </div></div>`;
   }
-  const posStyle = m.pos ? ` style="object-position:${m.pos}"` : "";
+  const styleBits = [];
+  if (m.fit) styleBits.push(`object-fit:${m.fit}`); // ej. "contain": muestra la imagen entera sin recortar
+  if (m.pos) styleBits.push(`object-position:${m.pos}`);
+  const posStyle = styleBits.length ? ` style="${styleBits.join(";")}"` : "";
   const alt = `${p.name} — ${p.cat} (${i + 1})`;
   // Variante vertical para celular (ej. hero de Jolly): dos <img>, se alternan por CSS.
   const imgHTML = m.srcMobile
