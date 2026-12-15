@@ -171,6 +171,8 @@ const PROJECTS = [
     caseTitle: "Team Uniforms",
     hideHint: true,
     panels: [
+      // Presentación: hero a pantalla completa (buzo negro), como los demás casos.
+      { type: "image", src: "assets/media/proyectos/team-uniforms/hero.webp", hero: true },
       // Escena = coordenadas EXACTAS del boceto (PDF 6702 x 975, mapeo 1:1).
       // Imágenes placeholder recortadas del boceto (a reemplazar por las de alta
       // calidad del cliente). Textos VIVOS (tipografía de marca).
