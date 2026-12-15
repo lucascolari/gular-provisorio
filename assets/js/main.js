@@ -180,15 +180,17 @@ const PROJECTS = [
         pw: 6702, ph: 975,
         items: [
           // --- Imágenes (debajo de los textos) ---
-          { img: "assets/media/proyectos/team-uniforms/ph-1-tees.jpg", x: 0, top: 0, w: 1339, h: 975, fit: "cover" },
+          { img: "assets/media/proyectos/team-uniforms/ph-1-tees.jpg", x: 0, top: 0, w: 1822.3, h: 975, fit: "cover" },
           { img: "assets/media/proyectos/team-uniforms/ph-3-webdark.jpg", x: 2389.8, top: 255, w: 994.4, h: 486, fit: "cover" },
           { img: "assets/media/proyectos/team-uniforms/ph-4-webwhite.jpg", x: 2390, top: 736, w: 994, h: 239, fit: "cover" },
           { img: "assets/media/proyectos/team-uniforms/ph-5-laptop.jpg", x: 3900, top: 0, w: 728, h: 607, fit: "cover" },
           { img: "assets/media/proyectos/team-uniforms/ph-7-sewing.jpg", x: 4652.9, top: 0, w: 716, h: 600, fit: "cover" },
           { img: "assets/media/proyectos/team-uniforms/ph-6-tee.jpg", x: 6095.8, top: 0, w: 606.2, h: 975, fit: "cover" },
           // --- Textos (encima) ---
-          // 1) Intro: titular + párrafo (junto a las remeras)
-          { text: "El primer diseño\nfue el negocio.", x: 1339, top: 260.8, w: 520, fs: 6.56, lh: 1.016, cls: "scene__head", weight: 800 },
+          // 1) Intro: el titular "El primer diseño / fue el negocio." va incluido
+          //    en ph-1-tees (viene sobre la manga, tal cual el boceto). El párrafo
+          //    es texto vivo. (Al reemplazar por imagen HQ limpia, restaurar el
+          //    titular como texto vivo: x:1339, top:260.8, fs:6.56, scene__head w800.)
           { text: "Team Uniforms partía de representar en Argentina a una fábrica de indumentaria en Pakistán. Al recibir consultas, detectamos una limitación del modelo: ofrecer fabricación no resolvía lo que esos proyectos necesitaban primero.", x: 1923, top: 446.9, w: 252, fs: 2.06, lh: 1.343 },
           // 2) Frase centrada sobre el mockup del sitio
           { text: "Llegaban ideas, pero faltaban decisiones sobre las prendas, especificaciones y un proceso para avanzar.\nEncontramos ahí la oportunidad de replantear el negocio.", x: 2372, top: 88.9, w: 1030, fs: 2.06, lh: 1.343, cls: "scene__strong", align: "center" },
