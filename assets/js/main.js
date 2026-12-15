@@ -172,9 +172,9 @@ const PROJECTS = [
     hideHint: true,
     panels: [
       // Presentación: video del buzo (intro) a pantalla completa (cover, sin bordes
-      // negros a los costados). pos "center 65%" recorta el fondo oscuro de arriba
-      // para mostrar más dunas abajo, dejando la capucha completa (sin cortar la prenda).
-      { type: "video", src: "assets/media/proyectos/team-uniforms/intro.mp4", poster: "assets/media/proyectos/team-uniforms/hero.webp", hero: true, mute: true, pos: "center 65%" },
+      // negros a los costados). pos "center top" ancla arriba: la capucha nunca se
+      // recorta en ninguna pantalla (bajar el encuadre cortaba la capucha en pantallas anchas).
+      { type: "video", src: "assets/media/proyectos/team-uniforms/intro.mp4", poster: "assets/media/proyectos/team-uniforms/hero.webp", hero: true, mute: true, pos: "center top" },
       // Escena = coordenadas EXACTAS del boceto (PDF 6702 x 975, mapeo 1:1).
       // Imágenes placeholder recortadas del boceto (a reemplazar por las de alta
       // calidad del cliente). Textos VIVOS (tipografía de marca).
