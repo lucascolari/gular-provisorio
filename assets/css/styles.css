@@ -331,8 +331,8 @@ body.intro-lock { overflow: hidden; }
   transition: font-style .2s, transform .35s var(--ease-out-expo);
 }
 .proj__row:hover .proj__name, .proj[data-open] .proj__name { font-style: italic; }
-/* Nombre largo de Martegani: un solo renglón (algo más chico para que no se parta). */
-.proj[data-slug="martegani"] .proj__name { white-space: nowrap; font-size: clamp(1.4rem, 2.6vw, 2.1rem); }
+/* Nombre largo de Martegani: mismo tamaño que los demás, en un solo renglón (en desktop). */
+.proj[data-slug="martegani"] .proj__name { white-space: nowrap; }
 .proj__cat { font-family: var(--font-body); font-size: .9rem; color: var(--secondary); }
 .proj__desc { font-family: var(--font-body); font-size: .82rem; color: var(--muted); line-height: 1.45; }
 .proj__chev {
@@ -349,6 +349,8 @@ body.intro-lock { overflow: hidden; }
 @media (max-width: 860px) {
   .proj__row { grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: .9rem; row-gap: .3rem; align-items: center; }
   .proj__name { grid-column: 1; grid-row: 1; }
+  /* En celular el nombre largo de Martegani baja a dos renglones si no entra (nunca cortado). */
+  .proj[data-slug="martegani"] .proj__name { white-space: normal; }
   .proj__cat { grid-column: 1; grid-row: 2; font-size: .8rem; }
   .proj__desc { display: none; }
   .proj__chev { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
