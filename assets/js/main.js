@@ -171,8 +171,8 @@ const PROJECTS = [
     caseTitle: "Team Uniforms",
     hideHint: true,
     panels: [
-      // Presentación: imagen entera (buzo negro) centrada sobre negro, sin recortar.
-      { type: "image", src: "assets/media/proyectos/team-uniforms/hero.webp", hero: true, fit: "contain" },
+      // Presentación: video del buzo (intro). Entero sobre negro, sin recortar, en loop silencioso.
+      { type: "video", src: "assets/media/proyectos/team-uniforms/intro.mp4", poster: "assets/media/proyectos/team-uniforms/hero.webp", hero: true, mute: true, fit: "contain" },
       // Escena = coordenadas EXACTAS del boceto (PDF 6702 x 975, mapeo 1:1).
       // Imágenes placeholder recortadas del boceto (a reemplazar por las de alta
       // calidad del cliente). Textos VIVOS (tipografía de marca).
@@ -183,9 +183,10 @@ const PROJECTS = [
           { img: "assets/media/proyectos/team-uniforms/ph-1-tees.jpg", x: 0, top: 0, w: 1822.3, h: 975, fit: "cover" },
           { img: "assets/media/proyectos/team-uniforms/ph-3-webdark.jpg", x: 2389.8, top: 255, w: 994.4, h: 486, fit: "cover" },
           { img: "assets/media/proyectos/team-uniforms/ph-4-webwhite.jpg", x: 2390, top: 736, w: 994, h: 239, fit: "cover" },
-          { img: "assets/media/proyectos/team-uniforms/ph-5-laptop.jpg", x: 3900, top: 0, w: 728, h: 607, fit: "cover" },
-          { img: "assets/media/proyectos/team-uniforms/ph-7-sewing.jpg", x: 4652.9, top: 0, w: 716, h: 600, fit: "cover" },
-          { img: "assets/media/proyectos/team-uniforms/ph-6-tee.jpg", x: 6095.8, top: 0, w: 606.2, h: 975, fit: "cover" },
+          // Videos verticales (9:16) en sus slots, completos (aspecto = caja, sin recorte).
+          { video: "assets/media/proyectos/team-uniforms/laptop.mp4", poster: "assets/media/proyectos/team-uniforms/laptop-poster.jpg", x: 4054, top: 10, w: 351, h: 624, fit: "cover" },
+          { video: "assets/media/proyectos/team-uniforms/sewing.mp4", poster: "assets/media/proyectos/team-uniforms/sewing-poster.jpg", x: 4652.9, top: 0, w: 716, h: 600, fit: "cover", pos: "center top" },
+          { video: "assets/media/proyectos/team-uniforms/tee.mp4", poster: "assets/media/proyectos/team-uniforms/tee-poster.jpg", x: 6095.8, top: -13, w: 606.5, h: 1077, fit: "cover" },
           // --- Textos (encima) ---
           // 1) Intro: el titular "El primer diseño / fue el negocio." va incluido
           //    en ph-1-tees (viene sobre la manga, tal cual el boceto). El párrafo
@@ -227,11 +228,12 @@ function mediaPanel(m, p, i) {
   const label = `${p.name} — ${p.cat}, proyecto de Gular`;
   const full = m.hero ? " case__panel--full" : (m.bleed ? " case__panel--bleed" : (m.slide ? " case__panel--slide" : (m.full ? " case__panel--shot" : "")));
   if (m.type === "video") {
-    // Video "hero": a pantalla completa y con sonido mientras el usuario lo mira.
-    const hero = m.hero ? ` data-hero` : ` muted`;
+    // Video "hero": a pantalla completa. Con sonido al mirarlo, salvo que lleve mute.
+    const sound = (m.hero && !m.mute) ? ` data-hero` : ` muted`;
+    const vstyle = m.fit ? ` style="object-fit:${m.fit}"` : "";
     return `<div class="case__panel case__panel--media${full}">
       <div class="case__media">
-        <video data-src="${m.src}" poster="${m.poster}" loop playsinline preload="none"${hero} aria-label="${label}"></video>
+        <video data-src="${m.src}" poster="${m.poster}" loop playsinline preload="none"${sound}${vstyle} aria-label="${label}"></video>
       </div></div>`;
   }
   const styleBits = [];
@@ -280,9 +282,9 @@ function scenePanel(scene, p) {
     const base = `left:${pc(it.x, PW)}%;top:${pc(topPt, PH)}%;width:${pc(it.w, PW)}%;`;
     if (it.img) {
       const extra = (it.shadow ? "box-shadow:0 22px 60px rgba(0,0,0,0.6);" : "") + (it.z != null ? `z-index:${it.z};` : "") + (it.tf ? `transform:${it.tf};` : "");
-      return `<img class="scene__img" data-src="${it.img}" alt="${p.name} — ${p.cat}" loading="lazy" style="${base}height:${pc(it.h, PH)}%;object-fit:${it.fit || "cover"};${extra}" />`;
+      return `<img class="scene__img" data-src="${it.img}" alt="${p.name} — ${p.cat}" loading="lazy" style="${base}height:${pc(it.h, PH)}%;object-fit:${it.fit || "cover"}${it.pos ? `;object-position:${it.pos}` : ""};${extra}" />`;
     }
-    if (it.video) return `<div class="scene__vid" style="${base}height:${pc(it.h, PH)}%"><video data-src="${it.video}" poster="${it.poster || ""}" loop muted playsinline preload="none"${it.sound ? " data-scene-sound" : ""} style="object-fit:${it.fit || "cover"}${it.sound ? ";cursor:pointer" : ""}"></video></div>`;
+    if (it.video) return `<div class="scene__vid" style="${base}height:${pc(it.h, PH)}%"><video data-src="${it.video}" poster="${it.poster || ""}" loop muted playsinline preload="none"${it.sound ? " data-scene-sound" : ""} style="object-fit:${it.fit || "cover"}${it.pos ? `;object-position:${it.pos}` : ""}${it.sound ? ";cursor:pointer" : ""}"></video></div>`;
     if (it.palette) return `<div class="scene__palette" style="${base}">${paletteRows(it.palette)}</div>`;
     if (it.text != null) {
       const html = it.text.replace(/\n/g, "<br />").replace(/\*(.+?)\*/g, "<strong>$1</strong>");
