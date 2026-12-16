@@ -626,7 +626,9 @@ body.intro-lock { overflow: hidden; }
           mask-composite: intersect;
 }
 .cr__iso { width: 48px; margin-bottom: clamp(4vh, 6vh, 7vh); opacity: .96; }
-.cr__iso svg { width: 100%; height: auto; display: block; }
+/* La cola gira como tornamesa, igual que la cola de la "g" de Gular (.iso__tail). */
+.cr__iso .iso { width: 100%; }
+.cr__iso .iso__tail { background-color: #f3efe6; }
 .cr__copy { max-width: 720px; text-align: center; color: #f3efe6; }
 .cr__lead {
   margin: 0; font-family: var(--font-body); font-weight: 400; letter-spacing: .005em;
