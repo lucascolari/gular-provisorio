@@ -171,10 +171,10 @@ const PROJECTS = [
     caseTitle: "Team Uniforms",
     hideHint: true,
     panels: [
-      // Presentación: video del buzo (intro) a pantalla completa (cover, sin bordes
-      // negros a los costados). pos "center top" ancla arriba: la capucha nunca se
-      // recorta en ninguna pantalla (bajar el encuadre cortaba la capucha en pantallas anchas).
-      { type: "video", src: "assets/media/proyectos/team-uniforms/intro.mp4", poster: "assets/media/proyectos/team-uniforms/hero.webp", hero: true, mute: true, pos: "center top" },
+      // Presentación: video del buzo (intro) a pantalla completa (cover). Versión
+      // horizontal para computadora (src) y vertical para celular (srcMobile); el
+      // loader elige según el ancho. H.264 (anda en todos los navegadores).
+      { type: "video", src: "assets/media/proyectos/team-uniforms/intro.mp4", srcMobile: "assets/media/proyectos/team-uniforms/intro-mobile.mp4", poster: "assets/media/proyectos/team-uniforms/intro-poster.webp", hero: true, mute: true },
       // Escena = coordenadas EXACTAS del boceto (PDF 6702 x 975, mapeo 1:1).
       // Imágenes placeholder recortadas del boceto (a reemplazar por las de alta
       // calidad del cliente). Textos VIVOS (tipografía de marca).
@@ -258,9 +258,12 @@ function mediaPanel(m, p, i) {
     if (m.fit) vcss.push(`object-fit:${m.fit}`);
     if (m.pos) vcss.push(`object-position:${m.pos}`);
     const vstyle = vcss.length ? ` style="${vcss.join(";")}"` : "";
+    // Variante vertical para celular: el loader elige el src según el ancho (un solo
+    // <video>, no carga los dos). En celular el hero --full se muestra en cover.
+    const srcM = m.srcMobile ? ` data-src-m="${m.srcMobile}"` : "";
     return `<div class="case__panel case__panel--media${full}">
       <div class="case__media">
-        <video data-src="${m.src}" poster="${m.poster}" loop playsinline preload="none"${sound}${vstyle} aria-label="${label}"></video>
+        <video data-src="${m.src}"${srcM} poster="${m.poster}" loop playsinline preload="none"${sound}${vstyle} aria-label="${label}"></video>
       </div></div>`;
   }
   const styleBits = [];
@@ -446,8 +449,10 @@ function playVideo(v) {
   });
 }
 function loadMedia(caseEl) {
+  const mobile = window.matchMedia("(max-width: 860px)").matches;
   caseEl.querySelectorAll("[data-src]").forEach((el) => {
-    if (!el.src) el.src = el.dataset.src;
+    // Si hay variante de celular (data-src-m), se usa en pantallas chicas.
+    if (!el.src) el.src = (mobile && el.dataset.srcM) ? el.dataset.srcM : el.dataset.src;
     if (el.tagName === "VIDEO") {
       if (el.hasAttribute("data-hero")) el.muted = false; // el hero arranca con sonido
       playVideo(el);
