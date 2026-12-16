@@ -67,21 +67,21 @@
 
   const setVar = (k, v) => sec.style.setProperty(k, v);
 
-  // ---------- estado escritorio (spotlight) ----------
-  let mx = 0, my = 0, W = 1, H = 1, bx = 0, by = 0, br = 0;
-  let inside = false, snap = false, lastMove = 0, mrx = 600, mry = 460;
+  // ---------- estado escritorio: revelación "agua" (gota principal + estela) ----------
+  let mx = 0, my = 0, W = 1, H = 1;
+  let p1x = 0, p1y = 0, p2x = 0, p2y = 0, p3x = 0, p3y = 0;
+  let inside = false, snap = false, open = 0, baseR = 340;
 
   function recalc() {
     const r = pin.getBoundingClientRect();
     W = r.width || window.innerWidth; H = r.height || window.innerHeight;
-    mrx = Math.max(360, Math.min(W, H) * 0.72); mry = mrx * 0.78;
-    if (!bx) { bx = W / 2; by = H / 2; }
+    baseR = Math.max(260, Math.min(W, H) * 0.34);
+    if (!p1x) { p1x = p2x = p3x = W / 2; p1y = p2y = p3y = H / 2; }
   }
   function point(x, y) {
     const r = pin.getBoundingClientRect();
     mx = x - r.left; my = y - r.top;
     if (!inside) { inside = true; snap = true; }
-    lastMove = performance.now();
   }
   pin.addEventListener("mousemove", (e) => point(e.clientX, e.clientY));
   pin.addEventListener("mouseleave", () => { inside = false; });
@@ -101,19 +101,30 @@
       setVar("--rev", p.toFixed(4));
       setVar("--tp", tp.toFixed(4));
     } else {
-      const now = performance.now();
-      const moving = inside && (now - lastMove < 150);
-      const tr = moving ? 1 : 0;
-      br += (tr - br) * (tr > br ? 0.16 : 0.06);     // abre rápido, cierra lento
-      if (snap) { bx = mx; by = my; }
-      bx += (mx - bx) * 0.32; by += (my - by) * 0.32;
-      setVar("--x", bx + "px"); setVar("--y", by + "px");
-      setVar("--rx", (br * mrx) + "px"); setVar("--ry", (br * mry) + "px");
+      // apertura global: abre al entrar, cierra lento al salir
+      const target = inside ? 1 : 0;
+      open += (target - open) * (target > open ? 0.12 : 0.045);
+
+      // cadena de gotas: la principal sigue al cursor; la estela, con retardo.
+      if (snap) { p1x = p2x = p3x = mx; p1y = p2y = p3y = my; snap = false; }
+      p1x += (mx - p1x) * 0.20; p1y += (my - p1y) * 0.20;
+      p2x += (p1x - p2x) * 0.12; p2y += (p1y - p2y) * 0.12;
+      p3x += (p2x - p3x) * 0.09; p3y += (p2y - p3y) * 0.09;
+
+      // flujo: a más velocidad, la estela se despliega (como agua). En reposo se juntan.
+      const sp = Math.hypot(mx - p1x, my - p1y);
+      const flow = Math.min(1, sp / 85);
+
+      const r = open * baseR;
+      setVar("--x", p1x.toFixed(1) + "px"); setVar("--y", p1y.toFixed(1) + "px"); setVar("--r", r.toFixed(1) + "px");
+      setVar("--x2", p2x.toFixed(1) + "px"); setVar("--y2", p2y.toFixed(1) + "px"); setVar("--r2", (r * (0.60 + 0.15 * flow)).toFixed(1) + "px");
+      setVar("--x3", p3x.toFixed(1) + "px"); setVar("--y3", p3y.toFixed(1) + "px"); setVar("--r3", (r * (0.36 + 0.16 * flow)).toFixed(1) + "px");
+
+      // parallax suave del collage
       const dx = (mx / W - 0.5), dy = (my / H - 0.5);
       for (const c of D) {
-        c.el.style.transform = "translate(-50%,-50%) translate(" + (-dx * c.p * 16) + "px," + (-dy * c.p * 16) + "px)";
+        c.el.style.transform = "translate(-50%,-50%) translate(" + (-dx * c.p * 16).toFixed(1) + "px," + (-dy * c.p * 16).toFixed(1) + "px)";
       }
-      snap = false;
     }
     if (running) requestAnimationFrame(tick);
   }
@@ -126,15 +137,17 @@
     if (mobile) {
       setVar("--rev", "0.52"); setVar("--tp", "0");
     } else {
-      setVar("--x", (W / 2) + "px"); setVar("--y", (H / 2) + "px");
-      setVar("--rx", (mrx * 1.1) + "px"); setVar("--ry", (mry * 1.1) + "px");
+      const cx = (W / 2), cy = (H / 2);
+      setVar("--x", cx + "px"); setVar("--y", cy + "px"); setVar("--r", (baseR * 1.2) + "px");
+      setVar("--x2", cx + "px"); setVar("--y2", cy + "px"); setVar("--r2", (baseR * 0.75) + "px");
+      setVar("--x3", cx + "px"); setVar("--y3", cy + "px"); setVar("--r3", (baseR * 0.5) + "px");
     }
   }
 
   function onModeChange() {
     mobile = mqMobile.matches;
-    br = 0; inside = false;
-    setVar("--rx", "0px"); setVar("--ry", "0px");
+    open = 0; inside = false;
+    setVar("--r", "0px"); setVar("--r2", "0px"); setVar("--r3", "0px");
     setVar("--rev", "0"); setVar("--tp", "0");
     recalc();
     if (reduce) staticState();
