@@ -172,9 +172,11 @@ const PROJECTS = [
     hideHint: true,
     panels: [
       // Presentación: video del buzo (intro) a pantalla completa (cover). Versión
-      // horizontal para computadora (src) y vertical para celular (srcMobile); el
-      // loader elige según el ancho. H.264 (anda en todos los navegadores).
-      { type: "video", src: "assets/media/proyectos/team-uniforms/intro.mp4", srcMobile: "assets/media/proyectos/team-uniforms/intro-mobile.mp4", poster: "assets/media/proyectos/team-uniforms/intro-poster.webp", hero: true, mute: true },
+      // de computadora (src) con lienzo ancho 2.4:1 (negro de la escena a los
+      // costados) para que el cover nunca recorte el buzo en pantallas anchas, sin
+      // barras visibles; versión vertical para celular (srcMobile). El loader elige
+      // según el ancho. H.264 (anda en todos los navegadores).
+      { type: "video", src: "assets/media/proyectos/team-uniforms/intro.mp4?v=20261216b", srcMobile: "assets/media/proyectos/team-uniforms/intro-mobile.mp4", poster: "assets/media/proyectos/team-uniforms/intro-poster.webp?v=20261216b", hero: true, mute: true },
       // Escena = coordenadas EXACTAS del boceto (PDF 6702 x 975, mapeo 1:1).
       // Imágenes placeholder recortadas del boceto (a reemplazar por las de alta
       // calidad del cliente). Textos VIVOS (tipografía de marca).
