@@ -235,29 +235,12 @@
   </script>
 </head>
 <body>
-  <!-- Intro / ceremonia: video de marca -->
+  <!-- Intro / ceremonia POR CÓDIGO: el canvas dibuja las partículas que forman
+       "gularagency" y la inversión; al final el canvas se borra con un gradiente
+       diagonal suave y revela el HERO REAL que está detrás (ensamble exacto). -->
   <div class="intro" id="intro">
-    <video class="intro__video" id="introVideo" src="assets/media/intro.mp4"
-           muted playsinline preload="auto" aria-hidden="true"></video>
+    <canvas class="intro__canvas" id="introCanvas" aria-hidden="true"></canvas>
   </div>
-  <!-- Máscara de revelación con ONDAS (como el video): un gradiente (negro=revelado,
-       blanco=cubierto) deformado por turbulencia → el borde que descubre el hero es
-       ondulado/orgánico. intro.js setea tamaño, dirección y anima el barrido. -->
-  <svg id="introMaskSvg" width="0" height="0" aria-hidden="true" style="position:absolute">
-    <defs>
-      <filter id="revWaves" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.0055 0.010" numOctaves="3" seed="6" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="340" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-      <linearGradient id="revGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
-        <stop id="revS1" offset="0.30" stop-color="#000"/>
-        <stop id="revS2" offset="0.42" stop-color="#fff"/>
-      </linearGradient>
-      <mask id="revMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
-        <rect id="revRect" x="-400" y="-400" width="1800" height="1800" fill="url(#revGrad)" filter="url(#revWaves)"/>
-      </mask>
-    </defs>
-  </svg>
 
   <!-- Fondo de partículas (WebGL). Fallback por CSS si no hay WebGL. -->
   <canvas id="space" class="space-canvas" aria-hidden="true"></canvas>
@@ -369,7 +352,7 @@
     </nav>
   </footer>
 
-  <script type="module" src="assets/js/intro.js?v=20261217b"></script>
+  <script type="module" src="assets/js/intro.js?v=20261217d"></script>
   <script type="module" src="assets/js/liquid-bg.js?v=20261214c"></script>
   <script type="module" src="assets/js/main.js?v=20261217a"></script>
   <script type="module" src="assets/js/creatividad.js?v=20261215a"></script>

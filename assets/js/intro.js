@@ -1,42 +1,37 @@
 /* =========================================================================
-   Intro / ceremonia de Gular — video de marca + REVELACIÓN CON ONDAS.
-   El video forma el wordmark "gularagency" (blanco sobre negro). Posicionamos el
-   video en runtime para que SU wordmark caiga EXACTO sobre el del hero real (misma
-   posición y tamaño, en cualquier pantalla). Cuando el wordmark ya está formado
-   (FREEZE_AT), CONGELAMOS el video y "corremos" el fondo negro con un borde de
-   ONDAS orgánicas (máscara SVG con turbulencia), igual que el video del diseñador,
-   descubriendo el HERO REAL que está detrás. Las letras del wordmark cambian de
-   color sobre ese borde ondulado (claras sobre el negro, oscuras sobre el hero).
-   Dirección: computadora → de izquierda a derecha; celular → de arriba hacia abajo.
-   Silenciosa, scroll bloqueado, una sola vez por sesión. Con reduce-motion o en
-   visitas repetidas, entra directo (sin intro).
+   Intro / ceremonia de Gular — RECREADA POR CÓDIGO sobre el HERO REAL.
+   El canvas (sobre el hero) dibuja la ceremonia: partículas de polvo que se
+   compactan en el lugar formando "gularagency" (blanco sobre negro), un hold, y
+   la INVERSIÓN: el canvas se BORRA con un gradiente diagonal suave (abajo-izq →
+   arriba-der), revelando el HERO REAL que está detrás — su propio fondo molecular
+   y su wordmark negro. Como lo revelado ES el hero, el ensamble es exacto y el
+   wordmark cambia de color (blanco→negro) sobre el borde difuso, como el video.
+   El wordmark del canvas se alinea al wordmark real del hero (misma posición y
+   tamaño). Silenciosa, scroll bloqueado, una sola vez por sesión. Con
+   reduce-motion o en visitas repetidas, entra directo (sin intro).
    ========================================================================= */
 
 const root = document.documentElement;
 const intro = document.getElementById("intro");
-const video = document.getElementById("introVideo");
+const canvas = document.getElementById("introCanvas");
+const heroTitle = document.querySelector(".hero__title");
+const ctx = canvas ? canvas.getContext("2d") : null;
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* Segundo del video en que CONGELAMOS (wordmark ya formado, blanco sobre negro,
-   ANTES de que el video haga su propia inversión). Desde ahí hacemos la revelación
-   de ondas sobre el hero real. */
-const FREEZE_AT = 1.9;
-const REVEAL_MS = 2400;   // duración del barrido de ondas
-const FROM = -0.15, TO = 1.2, FEATHER = 0.10;
+/* Tiempos (ms) — calcados a los del video del diseñador. */
+const T = { formStart: 100, formEnd: 1150, holdEnd: 2080, invStart: 2080, invEnd: 2720 };
 
-/* Geometría del wordmark DENTRO del frame del video (asset 1920×1080). */
-const V_ASPECT = 1920 / 1080;
-const V_WORD_CX = 0.497, V_WORD_CY = 0.285, V_WORD_W = 0.946;
+const clamp01 = t => t < 0 ? 0 : (t > 1 ? 1 : t);
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const smooth = x => x * x * (3 - 2 * x);
 
-const heroTitle = document.querySelector(".hero__title");
+let W = 0, H = 0, DPR = 1, fontPx = 100, layout = null, particles = [], dotSprites = [];
+let startT = 0, rafId = 0, done = false, revealing = false, ready = false;
 
-/* Elementos de la máscara de ondas (ver index.html). */
-const mask = document.getElementById("revMask");
-const grad = document.getElementById("revGrad");
-const rect = document.getElementById("revRect");
-const s1 = document.getElementById("revS1");
-const s2 = document.getElementById("revS2");
+let seen = false;
+try { seen = sessionStorage.getItem("gular-intro") === "1"; } catch {}
 
+/* ---------- Medición del wordmark REAL del hero ---------- */
 function heroWordRect() {
   if (!heroTitle || !heroTitle.firstChild) return null;
   const agency = heroTitle.querySelector(".agency");
@@ -47,126 +42,231 @@ function heroWordRect() {
     rng.setEndAfter(agency);
     const r = rng.getBoundingClientRect();
     if (!r.width) return null;
-    return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width };
+    return { left: r.left, top: r.top, width: r.width, height: r.height,
+             cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
   } catch (e) { return null; }
 }
 
-function setVideoBase() {
-  if (!video) return;
-  const VW = window.innerWidth;
-  video.style.position = "absolute";
-  video.style.left = "0"; video.style.top = "0";
-  video.style.width = VW + "px";
-  video.style.height = (VW / V_ASPECT) + "px";
-  video.style.objectFit = "fill";
-  video.style.transformOrigin = "0 0";
+function setLS(c, px) { try { c.letterSpacing = (-0.03 * px) + "px"; } catch (e) {} }
+function wordWidth(c, px) {
+  setLS(c, px);
+  c.font = `400 ${px}px "Sahlia", serif`; const g = c.measureText("gular").width;
+  c.font = `italic 400 ${px}px "Satoshi", sans-serif`; const a = c.measureText("agency").width;
+  return { total: g + a, wG: g };
 }
 
-function alignVideo() {
-  if (!video) return;
-  const h = heroWordRect();
-  if (!h) return;
-  const VW = window.innerWidth;
-  const baseH = VW / V_ASPECT;
-  const s = h.w / (V_WORD_W * VW);
-  const tx = h.cx - V_WORD_CX * VW * s;
-  const ty = h.cy - V_WORD_CY * baseH * s;
-  video.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")";
+/* Calcula tamaño y posición para que el wordmark del canvas caiga EXACTO sobre el
+   del hero real (centro de tinta en el centro del hero, mismo ancho). */
+function computeLayout() {
+  const r = heroWordRect();
+  if (!r) return false;
+  const BASE = 200;
+  const wb = wordWidth(ctx, BASE);
+  fontPx = BASE * (r.width / wb.total);
+  const m = wordWidth(ctx, fontPx);
+
+  // Medir el centro de tinta real del wordmark a este tamaño (offscreen).
+  const pad = Math.ceil(fontPx * 1.4);
+  const ocw = Math.ceil(r.width + pad * 2), och = Math.ceil(fontPx * 2.2 + pad * 2);
+  const oc = document.createElement("canvas"); oc.width = ocw; oc.height = och;
+  const o = oc.getContext("2d");
+  o.textBaseline = "alphabetic"; o.textAlign = "left"; o.fillStyle = "#fff";
+  const bx = pad, by = och * 0.5;
+  setLS(o, fontPx);
+  o.font = `400 ${fontPx}px "Sahlia", serif`; o.fillText("gular", bx, by);
+  o.font = `italic 400 ${fontPx}px "Satoshi", sans-serif`; o.fillText("agency", bx + m.wG, by);
+  const data = o.getImageData(0, 0, ocw, och).data;
+  let minX = ocw, minY = och, maxX = 0, maxY = 0;
+  for (let y = 0; y < och; y++) {
+    for (let x = 0; x < ocw; x++) {
+      if (data[(y * ocw + x) * 4 + 3] > 40) {
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < minX) return false;
+  const inkCx = (minX + maxX) / 2, inkCy = (minY + maxY) / 2;
+  const x0 = bx + (r.cx - inkCx);
+  const yb = by + (r.cy - inkCy);
+  layout = { fontPx, x0, yb, agX0: x0 + m.wG, cx: r.cx, cy: r.cy, total: m.total };
+  return true;
 }
 
-/* ---- Máscara de ondas: tamaño, dirección y barrido ---- */
-function isVertical() { return window.innerHeight > window.innerWidth; } // celular (retrato)
+function drawWordmark(c) {
+  setLS(c, layout.fontPx);
+  c.textBaseline = "alphabetic"; c.textAlign = "left"; c.fillStyle = "#ffffff";
+  c.font = `400 ${layout.fontPx}px "Sahlia", serif`;
+  c.fillText("gular", layout.x0, layout.yb);
+  c.font = `italic 400 ${layout.fontPx}px "Satoshi", sans-serif`;
+  c.fillText("agency", layout.agX0, layout.yb);
+}
 
-function setupMask() {
-  if (!mask) return;
-  const w = window.innerWidth, h = window.innerHeight;
-  mask.setAttribute("width", w); mask.setAttribute("height", h);
-  rect.setAttribute("x", -0.4 * w); rect.setAttribute("y", -0.4 * h);
-  rect.setAttribute("width", 1.8 * w); rect.setAttribute("height", 1.8 * h);
-  if (isVertical()) { // de arriba hacia abajo
-    grad.setAttribute("x1", 0); grad.setAttribute("y1", 0);
-    grad.setAttribute("x2", 0); grad.setAttribute("y2", h);
-  } else {            // de izquierda a derecha
-    grad.setAttribute("x1", 0); grad.setAttribute("y1", 0);
-    grad.setAttribute("x2", w); grad.setAttribute("y2", 0);
+/* ---------- Muestreo del wordmark para las partículas ---------- */
+function sampleParticles() {
+  const off = document.createElement("canvas");
+  off.width = Math.ceil(W); off.height = Math.ceil(H);
+  const o = off.getContext("2d");
+  o.fillStyle = "#000"; o.fillRect(0, 0, off.width, off.height);
+  drawWordmark(o);
+  const img = o.getImageData(0, 0, off.width, off.height).data;
+  const stride = Math.max(4, Math.round(fontPx / 30));
+  particles = [];
+  const baseSz = W * 0.0085;
+  for (let y = 0; y < off.height; y += stride) {
+    for (let x = 0; x < off.width; x += stride) {
+      if (img[(y * off.width + x) * 4] > 120) {
+        const tx = x + (Math.random() - 0.5) * stride * 0.9;
+        const ty = y + (Math.random() - 0.5) * stride * 0.9;
+        // origen: nube dispersa alrededor del destino → la palabra se ve a tamaño
+        // y posición correctos desde el principio y se va compactando (en el lugar).
+        const ox = tx + (Math.random() - 0.5) * W * 0.30;
+        const oy = ty + (Math.random() - 0.5) * H * 0.17;
+        const sz = baseSz * (0.6 + Math.random() * 1.0);
+        const br = 0.55 + Math.random() * 0.45;
+        const variant = (Math.random() * dotSprites.length) | 0;
+        const nx = clamp01((x - (layout.cx - layout.total / 2)) / layout.total);
+        const d = (1 - nx) * 0.12 + Math.random() * 0.10;
+        particles.push({ tx, ty, ox, oy, sz, br, variant, d, seed: Math.random() * 6.28 });
+      }
+    }
   }
 }
-/* p en [0..1]: negro antes del borde (ya revelado), blanco después (todavía cubierto). */
-function setP(p) {
-  if (!s1) return;
-  s1.setAttribute("offset", Math.max(0, p - FEATHER));
-  s2.setAttribute("offset", Math.min(1, p + FEATHER));
+
+/* sprites: motas IRREGULARES y orgánicas (como el polvo del video) */
+function buildDotSprite() {
+  dotSprites = [];
+  const N = 14;
+  for (let k = 0; k < N; k++) {
+    const cnv = document.createElement("canvas"); cnv.width = cnv.height = 64;
+    const g = cnv.getContext("2d");
+    g.clearRect(0, 0, 64, 64);
+    g.filter = "blur(3.5px)";
+    g.fillStyle = "#ffffff";
+    const pts = 7 + ((Math.random() * 5) | 0);
+    const cx = 32, cy = 32, baseR = 19, rot = Math.random() * 6.28;
+    const rs = [];
+    for (let i = 0; i < pts; i++) rs.push(baseR * (0.40 + Math.random() * 0.80));
+    g.beginPath();
+    for (let i = 0; i <= pts; i++) {
+      const a = (i % pts) / pts * 6.2832 + rot;
+      const r = rs[i % pts];
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.closePath(); g.fill();
+    g.filter = "none";
+    dotSprites.push(cnv);
+  }
 }
 
-let seen = false;
-try { seen = sessionStorage.getItem("gular-intro") === "1"; } catch {}
+function resize() {
+  W = window.innerWidth; H = window.innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  if (!dotSprites.length) buildDotSprite();
+  if (computeLayout()) { sampleParticles(); ready = true; }
+}
 
-let done = false;
+/* ---------- Render de un instante t (ms) ---------- */
+function renderAtTime(t) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  if (t < T.invStart) {
+    // FORMACIÓN + HOLD: canvas negro opaco (tapa el hero) + partículas/wordmark blanco.
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+    const dust = t - T.formStart;
+    const fp = clamp01(dust / (T.formEnd - T.formStart));
+    if (fp >= 1) { drawWordmark(ctx); return; }
+    const appearA = smooth(clamp01(dust / 340));
+    const ap = clamp01((fp - 0.28) / 0.45);
+    const solidA = smooth(clamp01((fp - 0.70) / 0.30));
+    if (solidA > 0) { ctx.globalAlpha = solidA; drawWordmark(ctx); ctx.globalAlpha = 1; }
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const pr = easeOut(clamp01((ap - p.d) / (1 - p.d)));
+      const turb = (1 - pr) * fontPx * 0.03;
+      const x = p.ox + (p.tx - p.ox) * pr + Math.sin(p.seed + pr * 6.0) * turb;
+      const y = p.oy + (p.ty - p.oy) * pr + Math.cos(p.seed * 1.7 + pr * 5.0) * turb * 0.6;
+      const d = p.sz * (1 - pr * 0.2);
+      ctx.globalAlpha = appearA * p.br * clamp01(0.42 + pr * 0.62) * (1 - solidA * 0.4);
+      ctx.drawImage(dotSprites[p.variant], x - d / 2, y - d / 2, d, d);
+    }
+    ctx.globalAlpha = 1;
+  } else {
+    // INVERSIÓN: negro + wordmark blanco, y BORRAMOS en diagonal para revelar el hero.
+    if (!revealing) { revealing = true; intro.classList.add("is-bgclear"); heroIn(); }
+    const ip = clamp01((t - T.invStart) / (T.invEnd - T.invStart));
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+    drawWordmark(ctx);
+    // gradiente DIAGONAL SUAVE y ANCHO (abajo-izq → arriba-der); destination-out
+    // borra (vuelve transparente) donde ya está revelado → se ve el hero real.
+    ctx.globalCompositeOperation = "destination-out";
+    const Ax = -0.12 * W, Ay = 1.12 * H, Bx = 1.12 * W, By = -0.12 * H;
+    const FE = 0.33;
+    const f = -FE + ip * (1 + 2 * FE);
+    let s0 = clamp01(f - FE), s1 = clamp01(f + FE); if (s1 <= s0) s1 = Math.min(1, s0 + 0.001);
+    const g = ctx.createLinearGradient(Ax, Ay, Bx, By);
+    g.addColorStop(s0, "rgba(0,0,0,1)"); g.addColorStop(s1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "source-over";
+    if (ip >= 1) { finish(); }
+  }
+}
+
+/* ---------- Loop ---------- */
+function frame(now) {
+  if (done) return;
+  if (!startT) startT = now;
+  const t = now - startT;
+  if (ready) renderAtTime(Math.min(t, T.invEnd));
+  if (!done) rafId = requestAnimationFrame(frame);
+}
+
+/* ---------- Fin / salida ---------- */
 function heroIn() {
   try { window.__gularHeroIn = performance.now(); window.dispatchEvent(new Event("gular:heroin")); } catch (e) {}
 }
-function finish(instant) {
+function finish() {
   if (done) return;
   done = true;
+  cancelAnimationFrame(rafId);
   root.classList.add("intro-done");
   document.body.classList.remove("intro-lock");
   heroIn();
   if (!intro) return;
-  if (instant) { intro.remove(); return; }
-  setTimeout(() => intro.remove(), 120);
+  intro.classList.add("is-bgclear", "is-leaving");
+  setTimeout(() => { if (intro) intro.remove(); }, 380);
 }
 
-const EASE = t => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-
-let revealing = false;
-function startReveal() {
-  if (revealing || done) return;
-  revealing = true;
-  try { if (video) video.pause(); } catch {}
-  alignVideo();
-  setupMask(); setP(FROM);
-  intro.classList.add("is-revealing"); // aplica la máscara de ondas a la intro
-  heroIn(); // el hero real "nace" detrás mientras se corre el negro
-  const t0 = performance.now();
-  (function frame(now) {
-    if (done) return;
-    alignVideo();
-    const t = Math.min(1, (now - t0) / REVEAL_MS);
-    setP(FROM + EASE(t) * (TO - FROM));
-    if (t >= 1) { finish(false); return; }
-    requestAnimationFrame(frame);
-  })(t0);
-}
-
-if (!intro || !video || !mask || reduce || seen) {
-  finish(true);
-} else {
-  try { sessionStorage.setItem("gular-intro", "1"); } catch {}
+/* ---------- Arranque ---------- */
+function begin() {
+  if (done) return;
+  resize();
+  if (!ready) { finish(); return; } // si no se pudo medir el hero, entrar directo
   document.body.classList.add("intro-lock");
   window.scrollTo(0, 0);
+  window.addEventListener("resize", () => { if (!done) resize(); }, { passive: true });
+  rafId = requestAnimationFrame(frame);
+}
 
-  setVideoBase(); alignVideo(); setupMask();
-  window.addEventListener("resize", () => { setVideoBase(); alignVideo(); setupMask(); }, { passive: true });
-
-  // Ceremonia del video; al llegar a FREEZE_AT arrancamos la revelación de ondas.
-  function watch() {
-    if (done || revealing) return;
-    alignVideo();
-    if (video.currentTime >= FREEZE_AT) { startReveal(); return; }
-    requestAnimationFrame(watch);
-  }
-
-  // Respaldos: si el video termina antes, si falla, o si se traba.
-  video.addEventListener("ended", startReveal);
-  video.addEventListener("error", () => finish(false));
-  let fallback = setTimeout(startReveal, 8000);
-  video.addEventListener("loadedmetadata", () => {
-    clearTimeout(fallback);
-    setVideoBase(); alignVideo(); setupMask();
-    fallback = setTimeout(startReveal, (FREEZE_AT + 2) * 1000);
-  });
-
-  const play = video.play();
-  if (play && typeof play.catch === "function") play.catch(() => startReveal());
-  requestAnimationFrame(watch);
+if (!intro || !canvas || !ctx || reduce || seen) {
+  // Sin intro: entrar directo al hero.
+  root.classList.add("intro-done");
+  if (intro) intro.remove();
+} else {
+  try { sessionStorage.setItem("gular-intro", "1"); } catch {}
+  // Esperar a que carguen las fuentes de marca para medir/dibujar bien el wordmark.
+  let launched = false;
+  const go = () => { if (!launched) { launched = true; begin(); } };
+  try {
+    if (document.fonts && document.fonts.load) {
+      Promise.all([
+        document.fonts.load('400 100px "Sahlia"').catch(() => {}),
+        document.fonts.load('italic 400 100px "Satoshi"').catch(() => {})
+      ]).then(go);
+    }
+  } catch (e) {}
+  setTimeout(go, 500); // respaldo
 }
