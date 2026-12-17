@@ -126,16 +126,25 @@ main, .nav, .footer { position: relative; z-index: 10; }
    ========================================================================= */
 .intro {
   position: fixed; inset: 0; z-index: 90;
-  background: #000000;   /* durante la formación el canvas cubre todo */
+  background: #000000;
+  display: grid; place-items: center;
+  transition: opacity 1s var(--ease-out-expo), visibility 1s, background-color .5s linear;
 }
 .intro.is-hidden { opacity: 0; visibility: hidden; }
-/* El canvas de la ceremonia (partículas + inversión). Cubre todo el viewport. */
-.intro__canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-/* Al empezar la inversión, el fondo de la intro se vuelve transparente para que,
-   cuando el canvas se borre con el gradiente diagonal, se vea el HERO REAL que
-   está detrás (su fondo molecular + su wordmark). Ensamble exacto. */
-.intro.is-bgclear { background: transparent; }
-.intro.is-leaving { opacity: 0; transition: opacity .35s ease; }
+/* El video se posiciona en RUNTIME (intro.js) para que SU wordmark caiga EXACTO
+   sobre el del hero real (misma posición y tamaño, en cualquier pantalla). Acá
+   solo dejamos la base; el ancho/alto y la transform los setea el JS. */
+.intro__video { display: block; background: #000000; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* Al invertirse el video (negro→blanco, ~2.0s) el fondo de la intro también se
+   vuelve blanco, así las zonas que el video no cubre no quedan negras y el
+   empalme con el hero (fondo claro) es limpio. */
+.intro.intro-invert { background-color: #ffffff; }
+
+/* Revelación con ONDAS: la máscara SVG (gradiente deformado por turbulencia) corre
+   el negro de la intro con un borde ondulado/orgánico, descubriendo el hero real.
+   intro.js setea tamaño/dirección y anima el barrido (compu: izq→der; celular:
+   arriba→abajo). El wordmark cambia de color sobre ese borde. */
+.intro.is-revealing { -webkit-mask: url(#revMask); mask: url(#revMask); }
 
 body.intro-lock { overflow: hidden; }
 
