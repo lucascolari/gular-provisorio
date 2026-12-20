@@ -221,13 +221,24 @@ const PROJECTS = [
     panels: [
       // Presentación: video de intro del diseñador (recorrido del sitio Martegani en el
       // laptop), a pantalla completa. Mudo + loop. Poster = hero.webp (laptop cargando).
-      { type: "video", src: "assets/media/proyectos/martegani/intro.mp4", poster: "assets/media/proyectos/martegani/hero.webp", hero: true, mute: true },
-      // Escena = boceto del diseñador EXACTO (PDF 6865 x 975), exportado a máxima calidad
-      // como una sola imagen: tipografías, tamaños y alineación = los del boceto (1:1).
+      { type: "video", src: "assets/media/proyectos/martegani/intro.mp4?v=20261220c", poster: "assets/media/proyectos/martegani/hero.webp?v=20261220c", hero: true, mute: true },
+      // Escena = boceto del diseñador EXACTO (PDF 6865 x 975) como capa base (texto + layout),
+      // con las imágenes/videos reales en alta calidad superpuestos en las posiciones exactas
+      // de cada imagen embebida del boceto (bbox medidos del PDF, en coords de escena 1:1).
       { scene: {
         pw: 6865, ph: 975,
         items: [
           { img: "assets/media/proyectos/martegani/scene.webp?v=20261220b", x: 0, top: 0, w: 6865, h: 975 },
+          // #0 cluster de tarjetas (izquierda) — PNG transparente, aspecto exacto (1.527)
+          { img: "assets/media/proyectos/martegani/img1.webp?v=20261220c", x: 138, top: 142, w: 1063, h: 696, fit: "fill" },
+          // #1 mockups flotantes (centro) — PNG transparente
+          { img: "assets/media/proyectos/martegani/img2.webp?v=20261220c", x: 2392, top: 1, w: 1634, h: 974, fit: "fill" },
+          // #2 rascacielos (der.) — video
+          { video: "assets/media/proyectos/martegani/vid3.mp4?v=20261220c", poster: "assets/media/proyectos/martegani/vid3-poster.webp?v=20261220c", x: 4292, top: 655, w: 782, h: 320, fit: "cover" },
+          // #3 edificio balcones (der.) — video
+          { video: "assets/media/proyectos/martegani/vid4.mp4?v=20261220c", poster: "assets/media/proyectos/martegani/vid4-poster.webp?v=20261220c", x: 5295, top: 0, w: 803, h: 394, fit: "cover" },
+          // #4 costanera vertical (extremo der.) — video, aspecto exacto (0.566)
+          { video: "assets/media/proyectos/martegani/vid5.mp4?v=20261220c", poster: "assets/media/proyectos/martegani/vid5-poster.webp?v=20261220c", x: 6314, top: 1, w: 551, h: 974, fit: "cover" },
         ],
       } },
     ],
