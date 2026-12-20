@@ -176,7 +176,7 @@ const PROJECTS = [
       // de la escena) para que el cover nunca recorte la capucha en ninguna pantalla,
       // sin barras visibles; versión vertical para celular (srcMobile). El loader
       // elige según el ancho. H.264 (anda en todos los navegadores).
-      { type: "video", src: "assets/media/proyectos/team-uniforms/intro.mp4?v=20261217a", srcMobile: "assets/media/proyectos/team-uniforms/intro-mobile.mp4", poster: "assets/media/proyectos/team-uniforms/intro-poster.webp?v=20261217a", hero: true, mute: true },
+      { type: "video", src: "assets/media/proyectos/team-uniforms/intro.mp4?v=20261220a", srcMobile: "assets/media/proyectos/team-uniforms/intro-mobile.mp4", poster: "assets/media/proyectos/team-uniforms/intro-poster.webp?v=20261220a", hero: true, mute: true },
       // Escena = coordenadas EXACTAS del boceto (PDF 6702 x 975, mapeo 1:1).
       // Imágenes placeholder recortadas del boceto (a reemplazar por las de alta
       // calidad del cliente). Textos VIVOS (tipografía de marca).
