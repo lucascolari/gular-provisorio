@@ -222,12 +222,12 @@ const PROJECTS = [
       // Presentación: video de intro del diseñador (recorrido del sitio Martegani en el
       // laptop), a pantalla completa. Mudo + loop. Poster = hero.webp (laptop cargando).
       { type: "video", src: "assets/media/proyectos/martegani/intro.mp4", poster: "assets/media/proyectos/martegani/hero.webp", hero: true, mute: true },
-      // Escena = boceto del diseñador EXACTO (PDF 6702 x 975), exportado a máxima calidad
+      // Escena = boceto del diseñador EXACTO (PDF 6865 x 975), exportado a máxima calidad
       // como una sola imagen: tipografías, tamaños y alineación = los del boceto (1:1).
       { scene: {
-        pw: 6702, ph: 975,
+        pw: 6865, ph: 975,
         items: [
-          { img: "assets/media/proyectos/martegani/scene.webp", x: 0, top: 0, w: 6702, h: 975 },
+          { img: "assets/media/proyectos/martegani/scene.webp?v=20261220b", x: 0, top: 0, w: 6865, h: 975 },
         ],
       } },
     ],
